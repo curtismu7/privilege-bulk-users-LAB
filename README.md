@@ -145,7 +145,7 @@ npm run talk-track  # regenerates docs/talk-track.md; a test fails on drift
 
 On Node 26 a good `npm test` run (2026-11-15) is 125 server tests, 121 web tests (vitest) and 59 scripts tests, 305 in all; `npm run e2e` adds 31 browser checks (axe runs on seven page states).
 
-`npm run e2e` is the browser run (Mock only). `bash scripts/check-ui-standard.sh` checks the vendored stylesheet against the canonical copy and its pin. The family `check-css.sh` reports one FAIL here, for the vendored shared TopMenu stylesheet (a `prefers-color-scheme` rule); that file is the canonical shared component and is never edited in this lab.
+`npm run e2e` is the browser run (Mock only). `bash scripts/check-ui-standard.sh` checks the vendored stylesheet against the canonical copy and its pin. The family `check-css.sh` reports one FAIL here, for the vendored shared mode-modal stylesheet (colour literals in its overlay and fallbacks); that file is the canonical shared component and is never edited in this lab.
 
 ## Troubleshooting
 
