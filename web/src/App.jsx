@@ -18,7 +18,7 @@ import VerifyMark from "./components/VerifyMark.jsx";
 const FAMILY_SHELF = "https://local.ping-devops.com:8443/";
 const MODE_LINES = {
   mock: "An in-process mock of PingOne and of the Privilege console answers on this machine, with made-up people on .example addresses; Apply changes only that in-memory mock. Nothing leaves this machine.",
-  real: "Owner-run: Plan reads from the PingOne environments and the Privilege console named in this lab's own .env, and Apply creates people and group memberships there. Writes stay off until you turn the Writes switch on.",
+  real: "Owner-run, and nobody who built this lab has run Real (route B is UNVERIFIED against a real console). Plan reads from the PingOne environment, and on route B the Privilege console, named in this lab's own .env; Apply creates people and group memberships in Privilege's PingOne environment (route A) or user records in the console (route B), never deletes, and stays off until you turn the Writes switch on.",
 };
 const NAV = [["guide", "Guide"], ["run", "Run"], ["diagram", "Diagram"], ["audit", "Audit"]];
 const PAGES = new Set([...NAV.map(([id]) => id), "help"]);
@@ -50,7 +50,7 @@ function Shell() {
   const [theme, setTheme] = useState(() => { const t = store.get("pbu.theme"); return ["auto", "light", "dark"].includes(t) ? t : "auto"; });
   const [info, setInfo] = useState(null); // GET /api/info; null = not known yet
   const [infoError, setInfoError] = useState(null); // { code, message } when /api/info could not be read
-  const [mode, setModeState] = useState("mock");
+  const [mode, setModeState] = useState("mock"); // the modal gets null until /api/info answers (see the ModeModal line)
   const [refusal, setRefusal] = useState("");
   const [epoch, setEpoch] = useState(0); // bumped by Reset: remounts the page, so every control, poll and diagram box starts over
   const [shelfUrl, setShelfUrl] = useState(FAMILY_SHELF);
@@ -142,7 +142,7 @@ function Shell() {
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
 
       </main>
-      <ModeModal mode={mode} lines={MODE_LINES} storageKey="pbu-mode" />
+      <ModeModal mode={info ? mode : null} lines={MODE_LINES} storageKey="pbu-mode" />
       <p className="visually-hidden" role="status" aria-live="polite" data-testid="live">{msg}</p>
       <footer className="foot">This app runs on your machine and has no accounts. Settings and secrets live in this lab's own .env and are never sent to the page. Product claims are marked UNVERIFIED where we have not verified them (see the Guide and Help).</footer>
     </>

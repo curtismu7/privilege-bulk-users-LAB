@@ -6,7 +6,8 @@ import App from "../App.jsx";
 import { setJsonView } from "../components/JsonPane.jsx";
 import { applyJob, fakeApi, infoFor, job, makeRows, resultsOf } from "../test-helpers.js";
 
-beforeEach(() => { setJsonView("form"); window.location.hash = ""; try { localStorage.clear(); } catch { /* none */ } delete document.documentElement.dataset.present; });
+// The modal opens once /api/info has answered and takes focus; these tests are about where the page puts focus, so it starts dismissed.
+beforeEach(() => { try { sessionStorage.setItem("pbu-mode-seen-mock", "1"); sessionStorage.setItem("pbu-mode-seen-real", "1"); } catch { /* none */ } setJsonView("form"); window.location.hash = ""; try { localStorage.clear(); } catch { /* none */ } delete document.documentElement.dataset.present; });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const go = (h) => act(() => { window.location.hash = h; window.dispatchEvent(new HashChangeEvent("hashchange")); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

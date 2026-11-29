@@ -8,6 +8,7 @@ import { fakeApi, infoFor, job, makeRows, resultsOf } from "./test-helpers.js";
 
 beforeEach(() => { setJsonView("form"); window.location.hash = ""; try { localStorage.clear(); } catch { /* none */ } delete document.documentElement.dataset.present; delete document.documentElement.dataset.theme; });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+const seenModals = () => { try { sessionStorage.setItem("pbu-mode-seen-mock", "1"); sessionStorage.setItem("pbu-mode-seen-real", "1"); } catch { /* none */ } };
 const go = (h) => act(() => { window.location.hash = h; window.dispatchEvent(new HashChangeEvent("hashchange")); });
 const PAGES = ["#/guide", "#/run", "#/diagram", "#/audit", "#/help"];
 
@@ -82,7 +83,9 @@ test("Real allowed: the toggle posts {source: real}, re-reads info, the modal an
   expect(modal).toHaveAttribute("data-mode", "real");
   expect(modal).toHaveTextContent("REAL");
   expect(modal).toHaveTextContent(/Owner-run/);
-  expect(modal).toHaveTextContent(/Writes stay off until you turn the Writes switch on/);
+  expect(modal).toHaveTextContent(/route B is UNVERIFIED/);
+  expect(modal).toHaveTextContent(/never deletes/);
+  expect(modal).toHaveTextContent(/stays off until you turn the Writes switch on/);
   expect(screen.getByTestId("writes-notice")).toHaveTextContent(/Writes are off/);
   expect(localStorage.getItem("pbu.mode")).toBeNull(); // nothing about the mode is remembered
   await user.selectOptions(screen.getByTestId("mode-select"), "mock");
@@ -114,16 +117,25 @@ test("Real with writes enabled: the writes notice raises an alert and the modal 
   await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
 });
 
-test("a server that starts in Real: the modal says MOCK until /api/info answers, then REAL (the earlier MOCK does not block it)", async () => {
+test("a server that starts in Real: no modal until /api/info answers (never a wrong MOCK), then REAL", async () => {
   let release;
   const held = new Promise((r) => { release = r; });
   fakeApi({ realAvailable: true, handlers: { "GET /api/info": (_b, _s, json) => held.then(() => json(200, infoFor("real", true))) } });
   render(<App />);
-  expect(await screen.findByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+  await screen.findByTestId("guide-page");
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
   expect(screen.getByTestId("mode-modal")).toHaveTextContent("REAL");
   expect(screen.getByTestId("mode")).toHaveTextContent("Mode: real");
+});
+
+test("when /api/info cannot be read the modal stays away (it never claims MOCK it does not know)", async () => {
+  fakeApi({ handlers: { "GET /api/info": (_b, _s, json) => json(500, { error: "internal_error", message: "no info" }) } });
+  render(<App />);
+  await screen.findByTestId("guide-page");
+  await settle();
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
 
 test("presenter mode keeps the header (the modal is not shown again in the same session); the settings are stored under pbu.* and no old key is written", async () => {
@@ -252,6 +264,7 @@ test("hostile text from the server never becomes markup, in the audit, the scena
 });
 
 test("Reset from the header also puts a moved diagram box back where the data has it", async () => {
+  seenModals(); // an open modal owns the keyboard, so the box's keys would never reach it
   fakeApi();
   const user = userEvent.setup();
   render(<App />);
