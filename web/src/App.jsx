@@ -18,7 +18,7 @@ import VerifyMark from "./components/VerifyMark.jsx";
 const FAMILY_SHELF = "https://local.ping-devops.com:8443/";
 const MODE_LINES = {
   mock: "An in-process mock of PingOne and of the Privilege console answers on this machine, with made-up people on .example addresses; Apply changes only that in-memory mock. Nothing leaves this machine.",
-  real: "Owner-run, and nobody who built this lab has run Real (route B is UNVERIFIED against a real console). Plan reads from the PingOne environment, and on route B the Privilege console, named in this lab's own .env; Apply creates people and group memberships in Privilege's PingOne environment (route A) or user records in the console (route B), never deletes, and stays off until you turn the Writes switch on.",
+  real: "Owner-run: nobody who built this lab has run Real, and route B is UNVERIFIED. Plan reads your PingOne environment (and the Privilege console on route B); Apply creates people and group memberships or console user records, never deletes, and stays off until you turn the Writes switch on.",
 };
 const NAV = [["guide", "Guide"], ["run", "Run"], ["diagram", "Diagram"], ["audit", "Audit"]];
 const PAGES = new Set([...NAV.map(([id]) => id), "help"]);
