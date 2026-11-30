@@ -6,7 +6,8 @@ import App from "../App.jsx";
 import { setJsonView } from "../components/JsonPane.jsx";
 import { applyJob, fakeApi, infoFor, job, makeRows, resultsOf } from "../test-helpers.js";
 
-beforeEach(() => { setJsonView("form"); window.location.hash = ""; try { localStorage.clear(); } catch { /* none */ } delete document.documentElement.dataset.present; });
+// The modal opens once /api/info has answered and takes focus; these tests are about where the page puts focus, so it starts dismissed.
+beforeEach(() => { try { sessionStorage.setItem("pbu-mode-seen-mock", "1"); sessionStorage.setItem("pbu-mode-seen-real", "1"); } catch { /* none */ } setJsonView("form"); window.location.hash = ""; try { localStorage.clear(); } catch { /* none */ } delete document.documentElement.dataset.present; });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const go = (h) => act(() => { window.location.hash = h; window.dispatchEvent(new HashChangeEvent("hashchange")); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -394,7 +395,7 @@ test("Real: no scenario or people controls, the missing setting NAMES are shown 
   expect(state.calls.find((c) => c.url === "/api/plan").body).toEqual({ route: "b", concurrency: 6 });
 });
 
-test("Real: Apply also needs the Writes switch; the switch posts /api/writes, shows its state, and the banner follows", async () => {
+test("Real: Apply also needs the Writes switch; the switch posts /api/writes, shows its state, and the writes notice follows", async () => {
   const state = await mount({ realAvailable: true, info: infoFor("real", true), handlers: flow({ plan: job({ source: "real", scenario: null }), apply: applyJob({ source: "real", scenario: null }) }) });
   await ready();
   const user = userEvent.setup();
@@ -411,12 +412,12 @@ test("Real: Apply also needs the Writes switch; the switch posts /api/writes, sh
   await waitFor(() => expect(sw).toBeChecked());
   expect(state.calls.find((c) => c.url === "/api/writes").body).toEqual({ enabled: true });
   expect(screen.getByTestId("apply-panel")).toHaveTextContent("Writes: ON");
-  expect(screen.getByTestId("banner-writes")).toHaveTextContent(/WRITES ARE ENABLED/);
+  expect(screen.getByTestId("writes-notice")).toHaveTextContent(/WRITES ARE ENABLED/);
   expect(screen.getByTestId("apply-btn")).toBeEnabled();
   await user.click(sw); // and off again
   await waitFor(() => expect(sw).not.toBeChecked());
   expect(screen.getByTestId("apply-btn")).toBeDisabled();
-  expect(screen.getByTestId("banner-writes")).toHaveTextContent(/Writes are off/);
+  expect(screen.getByTestId("writes-notice")).toHaveTextContent(/Writes are off/);
 });
 
 test("Real: the server's refusal of an apply is shown word for word", async () => {
